@@ -120,7 +120,7 @@ class ReportMailingController extends Controller
                 : 0,
             'reviews' => $rows,
             'mail' => [
-                'configured' => $settings !== null,
+                'configured' => $settings?->isReady() ?? false,
                 'active' => (bool) $settings?->is_active,
                 'sender' => $settings ? "{$settings->from_name} <{$settings->username}>" : null,
             ],
@@ -145,7 +145,7 @@ class ReportMailingController extends Controller
 
         $settings = MailSetting::forUser($user);
 
-        if ($settings === null || ! $settings->is_active) {
+        if ($settings === null || ! $settings->is_active || ! $settings->isReady()) {
             return response()->json(['message' => 'Configura y activa tu correo de envío antes de enviar los informes.'], 422);
         }
 

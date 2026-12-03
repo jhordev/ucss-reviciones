@@ -14,6 +14,17 @@ return [
     |
     */
 
+    /*
+     * OAuth client (type "Desktop app") used by reviewers to send the teacher reports
+     * with their Google account through the Gmail API. The server has no public domain,
+     * so Google returns to a loopback address and the reviewer pastes that address back.
+     */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI', 'http://localhost'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

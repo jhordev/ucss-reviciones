@@ -1,5 +1,13 @@
 import { Form, Head } from '@inertiajs/react';
-import { KeyRound, Send } from 'lucide-react';
+import {
+    CheckCircle2,
+    ExternalLink,
+    KeyRound,
+    LogIn,
+    Send,
+    Unplug,
+} from 'lucide-react';
+import GoogleMailAccountController from '@/actions/App/Http/Controllers/Settings/GoogleMailAccountController';
 import MailSettingController from '@/actions/App/Http/Controllers/Settings/MailSettingController';
 import FormField from '@/components/admin/form-field';
 import NativeSelect from '@/components/admin/native-select';
@@ -12,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 
 type Settings = {
+    driver: 'smtp' | 'google';
     host: string;
     port: number;
     encryption: 'tls' | 'ssl';
@@ -30,6 +39,7 @@ export default function MailSettings({
     defaults,
     placeholders,
     testEmail,
+    google,
 }: {
     settings: Settings | null;
     defaults: {
@@ -42,7 +52,10 @@ export default function MailSettings({
     };
     placeholders: { key: string; label: string }[];
     testEmail: string;
+    google: { available: boolean; redirectUri: string };
 }) {
+    const usesGoogle = settings?.driver === 'google';
+
     return (
         <>
             <Head title="Correo de envío" />
@@ -53,40 +66,56 @@ export default function MailSettings({
                 <Heading
                     variant="small"
                     title="Correo de envío"
-                    description="Tu cuenta de Gmail para enviar a los docentes los informes de las revisiones que realizas. Cada revisor configura la suya."
+                    description="La cuenta con la que envías a los docentes los informes de las revisiones que realizas. Cada revisor configura la suya."
                 />
 
-                <Alert>
-                    <KeyRound />
-                    <AlertTitle>
-                        Usa una contraseña de aplicación de Google
-                    </AlertTitle>
-                    <AlertDescription>
-                        <ol className="list-decimal space-y-0.5 pl-4">
-                            <li>
-                                Activa la verificación en dos pasos en tu cuenta
-                                de Google (Seguridad).
-                            </li>
-                            <li>
-                                Entra a{' '}
-                                <a
-                                    href="https://myaccount.google.com/apppasswords"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="font-medium underline"
-                                >
-                                    myaccount.google.com/apppasswords
-                                </a>
-                                , crea una con el nombre «Monitoreo» y copia las
-                                16 letras.
-                            </li>
-                            <li>
-                                Pégala abajo. La contraseña normal del correo no
-                                funciona: Gmail la rechaza.
-                            </li>
-                        </ol>
-                    </AlertDescription>
-                </Alert>
+                {usesGoogle ? (
+                    <GoogleConnected email={settings.username} />
+                ) : google.available ? (
+                    <GoogleConnect redirectUri={google.redirectUri} />
+                ) : (
+                    <GooglePending />
+                )}
+
+                {!usesGoogle && (
+                    <p className="text-sm font-medium text-muted-foreground">
+                        O bien, con una contraseña de aplicación:
+                    </p>
+                )}
+
+                {!usesGoogle && (
+                    <Alert>
+                        <KeyRound />
+                        <AlertTitle>
+                            Usa una contraseña de aplicación de Google
+                        </AlertTitle>
+                        <AlertDescription>
+                            <ol className="list-decimal space-y-0.5 pl-4">
+                                <li>
+                                    Activa la verificación en dos pasos en tu
+                                    cuenta de Google (Seguridad).
+                                </li>
+                                <li>
+                                    Entra a{' '}
+                                    <a
+                                        href="https://myaccount.google.com/apppasswords"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="font-medium underline"
+                                    >
+                                        myaccount.google.com/apppasswords
+                                    </a>
+                                    , crea una con el nombre «Monitoreo» y copia
+                                    las 16 letras.
+                                </li>
+                                <li>
+                                    Pégala abajo. La contraseña normal del
+                                    correo no funciona: Gmail la rechaza.
+                                </li>
+                            </ol>
+                        </AlertDescription>
+                    </Alert>
+                )}
 
                 <Form
                     {...MailSettingController.update.form()}
@@ -96,45 +125,53 @@ export default function MailSettings({
                     {({ errors, processing }) => (
                         <>
                             <div className="grid gap-5 sm:grid-cols-2">
-                                <FormField
-                                    id="username"
-                                    label="Correo de Gmail"
-                                    error={errors.username}
-                                    required
-                                >
-                                    <Input
-                                        id="username"
-                                        name="username"
-                                        type="email"
-                                        defaultValue={settings?.username}
-                                        placeholder="tu.correo@gmail.com"
-                                        required
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="password"
-                                    label="Contraseña de aplicación"
-                                    error={errors.password}
-                                    required={!settings?.has_password}
-                                    hint={
-                                        settings?.has_password
-                                            ? 'Ya hay una guardada (cifrada). Déjalo vacío para conservarla.'
-                                            : '16 letras; los espacios se quitan solos.'
-                                    }
-                                >
-                                    <Input
-                                        id="password"
-                                        name="password"
-                                        type="password"
-                                        autoComplete="new-password"
-                                        placeholder={
-                                            settings?.has_password
-                                                ? '••••••••••••••••'
-                                                : 'abcd efgh ijkl mnop'
-                                        }
-                                        required={!settings?.has_password}
-                                    />
-                                </FormField>
+                                {!usesGoogle && (
+                                    <>
+                                        <FormField
+                                            id="username"
+                                            label="Correo de Gmail"
+                                            error={errors.username}
+                                            required
+                                        >
+                                            <Input
+                                                id="username"
+                                                name="username"
+                                                type="email"
+                                                defaultValue={
+                                                    settings?.username
+                                                }
+                                                placeholder="tu.correo@gmail.com"
+                                                required
+                                            />
+                                        </FormField>
+                                        <FormField
+                                            id="password"
+                                            label="Contraseña de aplicación"
+                                            error={errors.password}
+                                            required={!settings?.has_password}
+                                            hint={
+                                                settings?.has_password
+                                                    ? 'Ya hay una guardada (cifrada). Déjalo vacío para conservarla.'
+                                                    : '16 letras; los espacios se quitan solos.'
+                                            }
+                                        >
+                                            <Input
+                                                id="password"
+                                                name="password"
+                                                type="password"
+                                                autoComplete="new-password"
+                                                placeholder={
+                                                    settings?.has_password
+                                                        ? '••••••••••••••••'
+                                                        : 'abcd efgh ijkl mnop'
+                                                }
+                                                required={
+                                                    !settings?.has_password
+                                                }
+                                            />
+                                        </FormField>
+                                    </>
+                                )}
                                 <FormField
                                     id="from_name"
                                     label="Nombre del remitente"
@@ -167,66 +204,70 @@ export default function MailSettings({
                                 </FormField>
                             </div>
 
-                            <details className="rounded-lg border p-3 text-sm">
-                                <summary className="cursor-pointer font-medium">
-                                    Servidor SMTP (avanzado)
-                                </summary>
-                                <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_7rem_10rem]">
-                                    <FormField
-                                        id="host"
-                                        label="Servidor"
-                                        error={errors.host}
-                                        required
-                                    >
-                                        <Input
+                            {!usesGoogle && (
+                                <details className="rounded-lg border p-3 text-sm">
+                                    <summary className="cursor-pointer font-medium">
+                                        Servidor SMTP (avanzado)
+                                    </summary>
+                                    <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_7rem_10rem]">
+                                        <FormField
                                             id="host"
-                                            name="host"
-                                            defaultValue={
-                                                settings?.host ?? defaults.host
-                                            }
+                                            label="Servidor"
+                                            error={errors.host}
                                             required
-                                        />
-                                    </FormField>
-                                    <FormField
-                                        id="port"
-                                        label="Puerto"
-                                        error={errors.port}
-                                        required
-                                    >
-                                        <Input
-                                            id="port"
-                                            name="port"
-                                            type="number"
-                                            defaultValue={
-                                                settings?.port ?? defaults.port
-                                            }
-                                            required
-                                        />
-                                    </FormField>
-                                    <FormField
-                                        id="encryption"
-                                        label="Seguridad"
-                                        error={errors.encryption}
-                                        required
-                                    >
-                                        <NativeSelect
-                                            id="encryption"
-                                            name="encryption"
-                                            defaultValue={
-                                                settings?.encryption ??
-                                                defaults.encryption
-                                            }
                                         >
-                                            <option value="tls">
-                                                STARTTLS (587)
-                                            </option>
-                                            <option value="ssl">
-                                                SSL (465)
-                                            </option>
-                                        </NativeSelect>
-                                    </FormField>
-                                </div>
-                            </details>
+                                            <Input
+                                                id="host"
+                                                name="host"
+                                                defaultValue={
+                                                    settings?.host ??
+                                                    defaults.host
+                                                }
+                                                required
+                                            />
+                                        </FormField>
+                                        <FormField
+                                            id="port"
+                                            label="Puerto"
+                                            error={errors.port}
+                                            required
+                                        >
+                                            <Input
+                                                id="port"
+                                                name="port"
+                                                type="number"
+                                                defaultValue={
+                                                    settings?.port ??
+                                                    defaults.port
+                                                }
+                                                required
+                                            />
+                                        </FormField>
+                                        <FormField
+                                            id="encryption"
+                                            label="Seguridad"
+                                            error={errors.encryption}
+                                            required
+                                        >
+                                            <NativeSelect
+                                                id="encryption"
+                                                name="encryption"
+                                                defaultValue={
+                                                    settings?.encryption ??
+                                                    defaults.encryption
+                                                }
+                                            >
+                                                <option value="tls">
+                                                    STARTTLS (587)
+                                                </option>
+                                                <option value="ssl">
+                                                    SSL (465)
+                                                </option>
+                                            </NativeSelect>
+                                        </FormField>
+                                    </div>
+                                </details>
+                            )}
 
                             <ToggleField
                                 name="is_active"
@@ -312,7 +353,7 @@ export default function MailSettings({
                 <Heading
                     variant="small"
                     title="Probar el envío"
-                    description="Envía un mensaje corto con tu cuenta guardada para confirmar que Gmail acepta las credenciales."
+                    description="Envía un mensaje corto con tu cuenta guardada para confirmar que Google acepta el envío."
                 />
                 <Form
                     {...MailSettingController.test.form()}
@@ -349,6 +390,132 @@ export default function MailSettings({
                 </Form>
             </div>
         </>
+    );
+}
+
+function GoogleConnected({ email }: { email: string }) {
+    return (
+        <Alert>
+            <CheckCircle2 />
+            <AlertTitle>Conectado con Google: {email}</AlertTitle>
+            <AlertDescription>
+                <p>
+                    Los informes se envían desde esta cuenta con el permiso
+                    «Enviar correo en tu nombre». El sistema no puede leer tu
+                    correo.
+                </p>
+                <Form
+                    {...GoogleMailAccountController.disconnect.form()}
+                    options={{ preserveScroll: true }}
+                    className="mt-2"
+                >
+                    {({ processing }) => (
+                        <Button
+                            type="submit"
+                            variant="outline"
+                            size="sm"
+                            disabled={processing}
+                        >
+                            <Unplug />
+                            Desconectar
+                        </Button>
+                    )}
+                </Form>
+            </AlertDescription>
+        </Alert>
+    );
+}
+
+function GooglePending() {
+    return (
+        <div className="space-y-2 rounded-lg border border-dashed p-4">
+            <h3 className="font-medium">
+                Iniciar sesión con Google (para el correo institucional)
+            </h3>
+            <p className="text-sm text-muted-foreground">
+                Aún no está disponible: falta registrar las credenciales de
+                Google del sistema (GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en
+                el archivo .env del servidor). Cuando estén, aquí aparecerá el
+                botón «Abrir Google».
+            </p>
+            <Button variant="outline" disabled>
+                <LogIn />
+                Abrir Google
+            </Button>
+        </div>
+    );
+}
+
+function GoogleConnect({ redirectUri }: { redirectUri: string }) {
+    return (
+        <div className="space-y-4 rounded-lg border p-4">
+            <div>
+                <h3 className="font-medium">
+                    Iniciar sesión con Google (recomendado para el correo
+                    institucional)
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                    No necesitas contraseña de aplicación. Funciona con tu
+                    cuenta @ucss.edu.pe si la universidad permite esta
+                    aplicación.
+                </p>
+            </div>
+            <ol className="list-decimal space-y-1 pl-5 text-sm">
+                <li>
+                    Pulsa <strong>Abrir Google</strong>, elige tu cuenta y
+                    acepta el permiso «Enviar correo electrónico en tu nombre».
+                </li>
+                <li>
+                    Google te llevará a una página que <strong>no carga</strong>{' '}
+                    ({redirectUri}/?…). Es normal: copia la dirección completa
+                    de la barra del navegador.
+                </li>
+                <li>Pégala abajo y pulsa Conectar.</li>
+            </ol>
+            <Button variant="outline" asChild>
+                <a
+                    href={GoogleMailAccountController.redirect.url()}
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <LogIn />
+                    Abrir Google
+                    <ExternalLink className="size-3.5" />
+                </a>
+            </Button>
+            <Form
+                {...GoogleMailAccountController.connect.form()}
+                options={{ preserveScroll: true }}
+                resetOnSuccess
+                className="flex flex-col gap-3 sm:flex-row sm:items-start"
+            >
+                {({ errors, processing }) => (
+                    <>
+                        <FormField
+                            id="callback_url"
+                            label="Dirección copiada"
+                            error={errors.callback_url}
+                            className="flex-1"
+                        >
+                            <Input
+                                id="callback_url"
+                                name="callback_url"
+                                placeholder={`${redirectUri}/?state=…&code=…`}
+                                autoComplete="off"
+                                required
+                            />
+                        </FormField>
+                        <Button
+                            type="submit"
+                            className="sm:mt-[1.375rem]"
+                            disabled={processing}
+                        >
+                            {processing ? 'Conectando...' : 'Conectar'}
+                        </Button>
+                    </>
+                )}
+            </Form>
+        </div>
     );
 }
 

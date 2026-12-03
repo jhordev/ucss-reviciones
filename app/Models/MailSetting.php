@@ -9,25 +9,27 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Email account of a reviewer (a Gmail address with an app password by default) used to
- * send the teacher reports of their reviews. One row per user; the password is stored
- * encrypted with the APP_KEY.
+ * Email account of a reviewer used to send the teacher reports of their reviews: either an
+ * SMTP account (Gmail with an app password) or a Google account authorized by signing in
+ * (sent through the Gmail API). One row per user; secrets are stored encrypted with the APP_KEY.
  *
  * @property int $id
  * @property int $user_id
+ * @property string $driver
  * @property string $host
  * @property int $port
  * @property string $encryption
  * @property string $username
- * @property string $password
+ * @property string|null $password
+ * @property string|null $google_refresh_token
  * @property string $from_name
  * @property string|null $reply_to
  * @property string $subject_template
  * @property string $body_template
  * @property bool $is_active
  */
-#[Fillable(['user_id', 'host', 'port', 'encryption', 'username', 'password', 'from_name', 'reply_to', 'subject_template', 'body_template', 'is_active'])]
-#[Hidden(['password'])]
+#[Fillable(['user_id', 'driver', 'google_refresh_token', 'host', 'port', 'encryption', 'username', 'password', 'from_name', 'reply_to', 'subject_template', 'body_template', 'is_active'])]
+#[Hidden(['password', 'google_refresh_token'])]
 class MailSetting extends Model
 {
     use Auditable;
@@ -74,6 +76,25 @@ class MailSetting extends Model
         return static::query()->where('user_id', $user->id)->first();
     }
 
+    public const DRIVER_SMTP = 'smtp';
+
+    public const DRIVER_GOOGLE = 'google';
+
+    public function usesGoogle(): bool
+    {
+        return $this->driver === self::DRIVER_GOOGLE;
+    }
+
+    /**
+     * Whether the account has what it needs to send: the Google authorization or the SMTP password.
+     */
+    public function isReady(): bool
+    {
+        return $this->usesGoogle()
+            ? filled($this->google_refresh_token)
+            : filled($this->password);
+    }
+
     /**
      * Mailer configuration for Mail::build().
      *
@@ -81,6 +102,10 @@ class MailSetting extends Model
      */
     public function mailerConfig(): array
     {
+        if ($this->usesGoogle()) {
+            return ['transport' => 'gmail_api', 'refresh_token' => $this->google_refresh_token];
+        }
+
         return [
             'transport' => 'smtp',
             'scheme' => $this->encryption === 'ssl' ? 'smtps' : 'smtp',
@@ -118,7 +143,7 @@ class MailSetting extends Model
      */
     protected function auditableValues(array $values): array
     {
-        return array_diff_key($values, array_flip(['password', 'created_at', 'updated_at']));
+        return array_diff_key($values, array_flip(['password', 'google_refresh_token', 'created_at', 'updated_at']));
     }
 
     /**
@@ -128,6 +153,7 @@ class MailSetting extends Model
     {
         return [
             'password' => 'encrypted',
+            'google_refresh_token' => 'encrypted',
             'port' => 'integer',
             'is_active' => 'boolean',
         ];

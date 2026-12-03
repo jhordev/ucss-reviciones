@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\GoogleMailAccountController;
 use App\Http\Controllers\Settings\MailSettingController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -31,4 +32,10 @@ Route::middleware(['auth', 'verified', 'can:perform-reviews'])->group(function (
     Route::post('settings/mail/test', [MailSettingController::class, 'test'])
         ->middleware('throttle:5,1')
         ->name('mail-settings.test');
+
+    Route::get('settings/mail/google', [GoogleMailAccountController::class, 'redirect'])->name('mail-settings.google.redirect');
+    Route::post('settings/mail/google', [GoogleMailAccountController::class, 'connect'])
+        ->middleware('throttle:10,1')
+        ->name('mail-settings.google.connect');
+    Route::delete('settings/mail/google', [GoogleMailAccountController::class, 'disconnect'])->name('mail-settings.google.disconnect');
 });
