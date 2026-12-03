@@ -77,7 +77,7 @@ test('other reviewers and teachers cannot open or see the review', function () {
 
     $this->actingAs($stranger)->post(route('reviews.store', [$this->course, $this->stage]))->assertForbidden();
     $this->actingAs($stranger)->get(route('reviews.show', $review))->assertForbidden();
-    $this->actingAs(User::factory()->teacher()->create())->get(route('reviews.show', $review))->assertForbidden();
+    $this->actingAs(User::factory()->coordinator()->create())->get(route('reviews.show', $review))->assertForbidden();
 });
 
 test('a stage from another period cannot be used', function () {
@@ -201,7 +201,7 @@ test('the review list only shows the courses of the reviewer', function () {
 });
 
 test('teachers cannot access the review list', function () {
-    $this->actingAs(User::factory()->teacher()->create())
+    $this->actingAs(User::factory()->coordinator()->create())
         ->get(route('reviews.index'))
         ->assertForbidden();
 });

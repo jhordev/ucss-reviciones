@@ -16,12 +16,7 @@ class CoursePolicy
             return true;
         }
 
-        if ($course->isReviewableBy($user)) {
-            return true;
-        }
-
-        return $course->teacher_id !== null
-            && $course->teacher()->where('user_id', $user->id)->exists();
+        return $course->isVisibleTo($user);
     }
 
     /**

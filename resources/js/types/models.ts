@@ -97,10 +97,14 @@ export type ManagedUser = {
     id: number;
     name: string;
     email: string;
-    role: 'admin' | 'reviewer' | 'teacher';
+    role: 'admin' | 'reviewer' | 'coordinator';
     is_active: boolean;
     created_at?: string;
     campuses?: { id: number; name: string }[];
+    coordinated_campus_id?: number | null;
+    coordinated_program_id?: number | null;
+    coordinated_campus?: { id: number; name: string } | null;
+    coordinated_program?: { id: number; name: string } | null;
 };
 
 export type SyllabusVersion = {

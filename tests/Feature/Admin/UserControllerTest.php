@@ -2,6 +2,8 @@
 
 use App\Enums\Role;
 use App\Models\AuditLog;
+use App\Models\Campus;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -88,4 +90,53 @@ test('passwords are never written to the audit log', function () {
 
     expect($log->new_values)->toHaveKey('email')
         ->not->toHaveKey('password');
+});
+
+test('a campus coordinator needs a program taught at the chosen campus', function () {
+    $campus = Campus::factory()->create();
+    $program = Program::factory()->create();
+    $otherProgram = Program::factory()->create();
+    $campus->programs()->attach($program);
+
+    $data = [
+        'name' => 'Coordinadora de Sistemas',
+        'email' => 'coordinadora@ucss.edu.pe',
+        'role' => Role::Coordinator->value,
+        'is_active' => '1',
+        'password' => 'secreto-seguro-123',
+        'password_confirmation' => 'secreto-seguro-123',
+        'coordinated_campus_id' => $campus->id,
+    ];
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.users.store'), [...$data, 'coordinated_program_id' => $otherProgram->id])
+        ->assertSessionHasErrors('coordinated_program_id');
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.users.store'), [...$data, 'coordinated_program_id' => $program->id])
+        ->assertRedirect(route('admin.users.index'));
+
+    $user = User::query()->where('email', 'coordinadora@ucss.edu.pe')->sole();
+
+    expect($user->role)->toBe(Role::Coordinator)
+        ->and($user->coordinated_campus_id)->toBe($campus->id)
+        ->and($user->coordinated_program_id)->toBe($program->id);
+});
+
+test('reviewers never keep a coordinator assignment', function () {
+    $campus = Campus::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.users.store'), [
+            'name' => 'Revisor',
+            'email' => 'revisor2@ucss.edu.pe',
+            'role' => Role::Reviewer->value,
+            'is_active' => '1',
+            'password' => 'secreto-seguro-123',
+            'password_confirmation' => 'secreto-seguro-123',
+            'coordinated_campus_id' => $campus->id,
+        ])
+        ->assertRedirect(route('admin.users.index'));
+
+    expect(User::query()->where('email', 'revisor2@ucss.edu.pe')->sole()->coordinated_campus_id)->toBeNull();
 });

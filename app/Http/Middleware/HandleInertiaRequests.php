@@ -43,6 +43,7 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'manageAcademic' => $request->user()?->can('manage-academic') ?? false,
                     'performReviews' => $request->user()?->can('perform-reviews') ?? false,
+                    'viewReports' => $request->user()?->can('view-reports') ?? false,
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

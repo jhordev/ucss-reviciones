@@ -157,7 +157,7 @@ class ReportController extends Controller
 
         $pdf = Pdf::loadView('reports.consolidated', [
             'period' => $period,
-            'scope' => $user->isAdmin() ? 'Todas las aulas' : "Aulas de las sedes de {$user->name}",
+            'scope' => $this->scopeLabel($user),
             'filterLabels' => array_filter([
                 $filters['campus'] !== null ? 'Sede: '.Campus::query()->find($filters['campus'])?->name : null,
                 $filters['program'] !== null ? 'Programa: '.Program::query()->find($filters['program'])?->name : null,
@@ -202,9 +202,18 @@ class ReportController extends Controller
         ]];
     }
 
+    private function scopeLabel(User $user): string
+    {
+        return match (true) {
+            $user->isAdmin() => 'Todas las aulas',
+            $user->isCoordinator() => 'Aulas de '.$user->coordinationLabel(),
+            default => "Aulas de las sedes de {$user->name}",
+        };
+    }
+
     /**
-     * Reviewers to filter by: all of them for administrators; for a reviewer,
-     * the reviewers of their campuses.
+     * Reviewers to filter by: all of them for administrators; for a reviewer or a
+     * coordinator, the reviewers of their campuses.
      *
      * @return Collection<int, array{value: int, label: string}>
      */
@@ -214,7 +223,9 @@ class ReportController extends Controller
             ->where('role', Role::Reviewer)
             ->when(! $user->isAdmin(), fn (Builder $query) => $query->whereHas(
                 'campuses',
-                fn (Builder $query) => $query->whereIn('campuses.id', $user->campuses()->select('campuses.id')),
+                fn (Builder $query) => $user->isCoordinator()
+                    ? $query->whereKey($user->coordinated_campus_id ?? 0)
+                    : $query->whereIn('campuses.id', $user->campuses()->select('campuses.id')),
             ))
             ->orderBy('name')
             ->get(['id', 'name'])

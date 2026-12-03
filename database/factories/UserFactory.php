@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\Role;
+use App\Models\Campus;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -49,9 +51,16 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['role' => Role::Reviewer]);
     }
 
-    public function teacher(): static
+    /**
+     * Program coordinator of a campus. Without arguments it coordinates nothing.
+     */
+    public function coordinator(?Campus $campus = null, ?Program $program = null): static
     {
-        return $this->state(fn (array $attributes) => ['role' => Role::Teacher]);
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Coordinator,
+            'coordinated_campus_id' => $campus?->id,
+            'coordinated_program_id' => $program?->id,
+        ]);
     }
 
     public function inactive(): static

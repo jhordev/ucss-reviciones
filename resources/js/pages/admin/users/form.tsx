@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { useState } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import FormActions from '@/components/admin/form-actions';
 import FormField from '@/components/admin/form-field';
@@ -9,14 +10,29 @@ import PasswordInput from '@/components/password-input';
 import { Input } from '@/components/ui/input';
 import type { ManagedUser, Option } from '@/types';
 
+type CampusOption = {
+    id: number;
+    name: string;
+    programs: { id: number; name: string }[];
+};
+
 export default function UserForm({
     user,
     roles,
+    campuses,
 }: {
     user: ManagedUser | null;
     roles: Option[];
+    campuses: CampusOption[];
 }) {
     const title = user ? 'Editar usuario' : 'Nuevo usuario';
+    const [role, setRole] = useState<string>(user?.role ?? 'reviewer');
+    const [campusId, setCampusId] = useState<string>(
+        user?.coordinated_campus_id ? String(user.coordinated_campus_id) : '',
+    );
+    const programs =
+        campuses.find((campus) => String(campus.id) === campusId)?.programs ??
+        [];
 
     return (
         <>
@@ -73,7 +89,10 @@ export default function UserForm({
                                 <NativeSelect
                                     id="role"
                                     name="role"
-                                    defaultValue={user?.role ?? 'reviewer'}
+                                    value={role}
+                                    onChange={(event) =>
+                                        setRole(event.target.value)
+                                    }
                                 >
                                     {roles.map((role) => (
                                         <option
@@ -85,6 +104,74 @@ export default function UserForm({
                                     ))}
                                 </NativeSelect>
                             </FormField>
+                            {role === 'coordinator' && (
+                                <div className="grid gap-5 rounded-lg border p-4 sm:grid-cols-2">
+                                    <p className="text-sm text-muted-foreground sm:col-span-2">
+                                        El coordinador de filial ve los
+                                        indicadores y los informes de las aulas
+                                        de su programa en su sede. No realiza
+                                        revisiones.
+                                    </p>
+                                    <FormField
+                                        id="coordinated_campus_id"
+                                        label="Sede (filial)"
+                                        error={errors.coordinated_campus_id}
+                                        required
+                                    >
+                                        <NativeSelect
+                                            id="coordinated_campus_id"
+                                            name="coordinated_campus_id"
+                                            value={campusId}
+                                            onChange={(event) =>
+                                                setCampusId(event.target.value)
+                                            }
+                                            required
+                                        >
+                                            <option value="">
+                                                Elegir sede
+                                            </option>
+                                            {campuses.map((campus) => (
+                                                <option
+                                                    key={campus.id}
+                                                    value={campus.id}
+                                                >
+                                                    {campus.name}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                    </FormField>
+                                    <FormField
+                                        id="coordinated_program_id"
+                                        label="Programa que coordina"
+                                        error={errors.coordinated_program_id}
+                                        required
+                                    >
+                                        <NativeSelect
+                                            key={campusId}
+                                            id="coordinated_program_id"
+                                            name="coordinated_program_id"
+                                            defaultValue={
+                                                user?.coordinated_program_id ??
+                                                ''
+                                            }
+                                            disabled={campusId === ''}
+                                            required
+                                        >
+                                            <option value="">
+                                                Elegir programa
+                                            </option>
+                                            {programs.map((program) => (
+                                                <option
+                                                    key={program.id}
+                                                    value={program.id}
+                                                >
+                                                    {program.name}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                    </FormField>
+                                </div>
+                            )}
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <FormField
                                     id="password"

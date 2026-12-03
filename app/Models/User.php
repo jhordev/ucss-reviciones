@@ -10,8 +10,8 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -36,7 +36,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'role', 'is_active'])]
+#[Fillable(['name', 'email', 'password', 'role', 'is_active', 'coordinated_campus_id', 'coordinated_program_id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'moodle_session'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -51,6 +51,46 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isReviewer(): bool
     {
         return $this->role === Role::Reviewer;
+    }
+
+    /**
+     * Program coordinator of a campus: sees the indicators and reports of that program there.
+     */
+    public function isCoordinator(): bool
+    {
+        return $this->role === Role::Coordinator;
+    }
+
+    /**
+     * Program and campus a coordinator is in charge of, e.g. "Ingeniería de Sistemas · Lima".
+     */
+    public function coordinationLabel(): string
+    {
+        $this->loadMissing(['coordinatedCampus', 'coordinatedProgram']);
+        $program = $this->coordinatedProgram;
+        $campus = $this->coordinatedCampus;
+
+        if ($program === null || $campus === null) {
+            return 'sin programa asignado';
+        }
+
+        return "{$program->name} · {$campus->name}";
+    }
+
+    /**
+     * @return BelongsTo<Campus, $this>
+     */
+    public function coordinatedCampus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class, 'coordinated_campus_id');
+    }
+
+    /**
+     * @return BelongsTo<Program, $this>
+     */
+    public function coordinatedProgram(): BelongsTo
+    {
+        return $this->belongsTo(Program::class, 'coordinated_program_id');
     }
 
     /**
@@ -82,16 +122,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function campuses(): BelongsToMany
     {
         return $this->belongsToMany(Campus::class)->withTimestamps();
-    }
-
-    /**
-     * Teacher profile linked to this account, if any.
-     *
-     * @return HasOne<Teacher, $this>
-     */
-    public function teacher(): HasOne
-    {
-        return $this->hasOne(Teacher::class);
     }
 
     /**

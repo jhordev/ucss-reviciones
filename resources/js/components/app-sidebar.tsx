@@ -80,6 +80,16 @@ const reviewNavItems: NavItem[] = [
     },
 ];
 
+// Campus coordinators only consult the indicators and reports of their program.
+const coordinatorNavItems: NavItem[] = [
+    {
+        title: 'Informes',
+        href: ReportController.index(),
+        icon: FileBarChart,
+        matchChildren: true,
+    },
+];
+
 const academicNavItems: NavItem[] = [
     {
         title: 'Aulas digitales',
@@ -175,7 +185,9 @@ export function AppSidebar() {
                     items={
                         auth.can.performReviews
                             ? [...mainNavItems, ...reviewNavItems]
-                            : mainNavItems
+                            : auth.can.viewReports
+                              ? [...mainNavItems, ...coordinatorNavItems]
+                              : mainNavItems
                     }
                 />
                 {auth.can.manageAcademic && (

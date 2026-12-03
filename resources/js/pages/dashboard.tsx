@@ -49,7 +49,8 @@ type GroupStat = {
 };
 
 type DashboardProps = {
-    scope: 'all' | 'mine' | 'none';
+    scope: 'all' | 'mine' | 'program' | 'none';
+    scopeLabel?: string | null;
     periods?: SelectOption[];
     period?: { id: number; code: string; name: string } | null;
     campuses?: SelectOption[];
@@ -129,6 +130,7 @@ export default function Dashboard(props: DashboardProps) {
 
     const {
         scope,
+        scopeLabel,
         periods = [],
         period,
         campuses = [],
@@ -154,7 +156,7 @@ export default function Dashboard(props: DashboardProps) {
             <div className="flex flex-col gap-6 p-4">
                 <PageHeader
                     title="Panel de control"
-                    description={`${period ? period.name : 'Sin semestre'} · ${scope === 'all' ? 'todas las aulas' : 'mis aulas asignadas'}. El cumplimiento promedio considera solo revisiones cerradas.`}
+                    description={`${period ? period.name : 'Sin semestre'} · ${scope === 'all' ? 'todas las aulas' : scope === 'program' ? `aulas de ${scopeLabel}` : 'mis aulas asignadas'}. El cumplimiento promedio considera solo revisiones cerradas.`}
                 />
                 <FiltersRow
                     periods={periods}
@@ -190,20 +192,30 @@ export default function Dashboard(props: DashboardProps) {
                         label="Observaciones por verificar"
                         value={totals.open_observations}
                         hint={
-                            <Link
-                                href={ObservationController.index({
-                                    query: { status: 'open' },
-                                })}
-                                className="underline-offset-4 hover:underline"
-                            >
-                                {totals.resolved_observations} subsanadas · ver
-                                todas
-                            </Link>
+                            scope === 'program' ? (
+                                `${totals.resolved_observations} subsanadas`
+                            ) : (
+                                <Link
+                                    href={ObservationController.index({
+                                        query: { status: 'open' },
+                                    })}
+                                    className="underline-offset-4 hover:underline"
+                                >
+                                    {totals.resolved_observations} subsanadas ·
+                                    ver todas
+                                </Link>
+                            )
                         }
                     />
                 </div>
 
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                <div
+                    className={
+                        scope === 'program'
+                            ? 'grid gap-6'
+                            : 'grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
+                    }
+                >
                     <Card>
                         <CardHeader>
                             <CardTitle>Avance por etapa</CardTitle>
@@ -261,80 +273,85 @@ export default function Dashboard(props: DashboardProps) {
                         </CardContent>
                     </Card>
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {scope === 'all'
-                                    ? 'Revisiones en curso'
-                                    : 'Mis revisiones por hacer'}
-                            </CardTitle>
-                            <CardDescription>
-                                Las iniciadas primero; luego las pendientes de
-                                etapas abiertas, por fecha de cierre.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {upcoming.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    No hay revisiones por hacer ahora.
-                                </p>
-                            ) : (
-                                <ul className="grid gap-2">
-                                    {upcoming.map((item) => (
-                                        <li
-                                            key={item.review_id}
-                                            className="flex items-center justify-between gap-2 rounded-lg border p-2.5 text-sm"
-                                        >
-                                            <div className="grid min-w-0 gap-0.5">
-                                                <span className="truncate font-medium">
-                                                    {item.course}
-                                                </span>
-                                                <span className="text-xs text-muted-foreground">
-                                                    Etapa {item.stage} ·{' '}
-                                                    {item.status ===
-                                                    'in_progress'
-                                                        ? 'En proceso'
-                                                        : 'Pendiente'}{' '}
-                                                    · cierra el{' '}
-                                                    {formatDate(item.closes_on)}
-                                                </span>
-                                            </div>
-                                            {item.status === 'in_progress' ? (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={ReviewController.show(
-                                                            item.review_id,
+                    {scope !== 'program' && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>
+                                    {scope === 'all'
+                                        ? 'Revisiones en curso'
+                                        : 'Mis revisiones por hacer'}
+                                </CardTitle>
+                                <CardDescription>
+                                    Las iniciadas primero; luego las pendientes
+                                    de etapas abiertas, por fecha de cierre.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                {upcoming.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">
+                                        No hay revisiones por hacer ahora.
+                                    </p>
+                                ) : (
+                                    <ul className="grid gap-2">
+                                        {upcoming.map((item) => (
+                                            <li
+                                                key={item.review_id}
+                                                className="flex items-center justify-between gap-2 rounded-lg border p-2.5 text-sm"
+                                            >
+                                                <div className="grid min-w-0 gap-0.5">
+                                                    <span className="truncate font-medium">
+                                                        {item.course}
+                                                    </span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        Etapa {item.stage} ·{' '}
+                                                        {item.status ===
+                                                        'in_progress'
+                                                            ? 'En proceso'
+                                                            : 'Pendiente'}{' '}
+                                                        · cierra el{' '}
+                                                        {formatDate(
+                                                            item.closes_on,
                                                         )}
+                                                    </span>
+                                                </div>
+                                                {item.status ===
+                                                'in_progress' ? (
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        asChild
                                                     >
-                                                        Continuar
-                                                        <ArrowRight />
-                                                    </Link>
-                                                </Button>
-                                            ) : (
-                                                <Button size="sm" asChild>
-                                                    <Link
-                                                        href={ReviewController.store(
-                                                            [
-                                                                item.course_id,
-                                                                item.stage_id,
-                                                            ],
-                                                        )}
-                                                        as="button"
-                                                    >
-                                                        <Play /> Comenzar
-                                                    </Link>
-                                                </Button>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </CardContent>
-                    </Card>
+                                                        <Link
+                                                            href={ReviewController.show(
+                                                                item.review_id,
+                                                            )}
+                                                        >
+                                                            Continuar
+                                                            <ArrowRight />
+                                                        </Link>
+                                                    </Button>
+                                                ) : (
+                                                    <Button size="sm" asChild>
+                                                        <Link
+                                                            href={ReviewController.store(
+                                                                [
+                                                                    item.course_id,
+                                                                    item.stage_id,
+                                                                ],
+                                                            )}
+                                                            as="button"
+                                                        >
+                                                            <Play /> Comenzar
+                                                        </Link>
+                                                    </Button>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">

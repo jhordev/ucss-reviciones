@@ -30,7 +30,7 @@ class BuildMonitoringSummary
     {
         $courses = Course::query()
             ->where('academic_period_id', $period->id ?? 0)
-            ->reviewableBy($user)
+            ->visibleTo($user)
             ->when($campusId !== null, fn (Builder $query) => $query->where('campus_id', $campusId))
             ->when($programId !== null, fn (Builder $query) => $query->where('program_id', $programId))
             ->with([

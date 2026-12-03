@@ -102,15 +102,32 @@ test('the analysis workbook has a sheet per dataset with the scoped rows', funct
     );
 });
 
-test('the consolidated report is a pdf and teachers cannot download it', function () {
+test('the consolidated report is a pdf for administrators and coordinators', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('reports.pdf'))
         ->assertOk()
         ->assertHeader('content-type', 'application/pdf');
 
-    $this->actingAs(User::factory()->teacher()->create())
+    $this->actingAs(User::factory()->coordinator($this->course->campus, $this->course->program)->create())
         ->get(route('reports.pdf'))
-        ->assertForbidden();
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+});
+
+test('coordinators only see the reports of their program at their campus', function () {
+    $coordinator = User::factory()->coordinator($this->course->campus, $this->course->program)->create();
+    $otherProgram = Course::factory()->create(['academic_period_id' => $this->period->id, 'campus_id' => $this->course->campus_id]);
+    $otherReview = Review::factory()->create(['course_id' => $otherProgram->id, 'review_stage_id' => $this->stage->id, 'status' => ReviewStatus::Completed]);
+
+    $this->actingAs($coordinator)
+        ->get(route('reports.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('reviews', 1)->where('reviews.0.id', $this->review->id));
+
+    $this->actingAs($coordinator)->get(route('reviews.report', $this->review))->assertOk();
+    $this->actingAs($coordinator)->get(route('reviews.report', $otherReview))->assertForbidden();
+    $this->actingAs($coordinator)->get(route('reviews.show', $this->review))->assertForbidden();
+    $this->actingAs($coordinator)->get(route('report-emails.index'))->assertForbidden();
 });
 
 test('reports open inline for the in-app viewer and download otherwise', function () {

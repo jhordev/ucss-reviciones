@@ -17,6 +17,10 @@ class ReviewPolicy
             return true;
         }
 
+        if ($user->isCoordinator()) {
+            return $review->course->isVisibleTo($user);
+        }
+
         return $user->isReviewer()
             && ($review->reviewer_id === $user->id || $review->course->isReviewableBy($user));
     }

@@ -30,7 +30,7 @@ class BuildAnalysisRows
         return Review::query()
             ->whereHas('course', fn (Builder $query) => $query
                 ->where('academic_period_id', $period->id)
-                ->reviewableBy($user)
+                ->visibleTo($user)
                 ->when($campusId !== null, fn (Builder $query) => $query->where('campus_id', $campusId))
                 ->when($programId !== null, fn (Builder $query) => $query->where('program_id', $programId)))
             ->when($stageId !== null, fn (Builder $query) => $query->where('review_stage_id', $stageId))

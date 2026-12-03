@@ -82,7 +82,7 @@ test('only users with the reviewer role can be assigned to a campus', function (
             'code' => 'NC',
             'name' => 'Nueva Cajamarca',
             'program_ids' => [$program->id],
-            'reviewer_ids' => [User::factory()->teacher()->create()->id],
+            'reviewer_ids' => [User::factory()->coordinator()->create()->id],
         ])
         ->assertSessionHasErrors(['reviewer_ids.0']);
 });

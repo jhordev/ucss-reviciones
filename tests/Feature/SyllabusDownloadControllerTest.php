@@ -24,13 +24,16 @@ test('the assigned reviewer can download the syllabus', function () {
         ->assertDownload('silabo.pdf');
 });
 
-test('the course teacher can download the syllabus', function () {
-    $teacherAccount = User::factory()->teacher()->create();
-    $this->course->teacher->update(['user_id' => $teacherAccount->id]);
+test('the coordinator of the program at the campus can download the syllabus', function () {
+    $coordinator = User::factory()->coordinator($this->course->campus, $this->course->program)->create();
 
-    $this->actingAs($teacherAccount)
+    $this->actingAs($coordinator)
         ->get(route('courses.syllabi.download', [$this->course, $this->syllabus]))
         ->assertOk();
+
+    $this->actingAs(User::factory()->coordinator($this->course->campus)->create())
+        ->get(route('courses.syllabi.download', [$this->course, $this->syllabus]))
+        ->assertForbidden();
 });
 
 test('a reviewer from another course cannot download the syllabus', function () {

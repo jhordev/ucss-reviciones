@@ -20,7 +20,6 @@ Route::middleware(['auth', 'verified', 'can:perform-reviews'])->group(function (
     Route::post('moodle-account', [MoodleAccountController::class, 'store'])->name('moodle-account.store');
     Route::delete('moodle-account', [MoodleAccountController::class, 'destroy'])->name('moodle-account.destroy');
 
-    Route::get('reviews/{review}/report', ReviewReportController::class)->name('reviews.report');
     Route::post('reviews/{review}/moodle-sync', MoodleSyncController::class)
         ->middleware('throttle:10,1')
         ->name('reviews.moodle-sync');
@@ -31,11 +30,6 @@ Route::middleware(['auth', 'verified', 'can:perform-reviews'])->group(function (
         ->name('reviews.items.update');
 
     Route::get('observations', [ObservationController::class, 'index'])->name('observations.index');
-
-    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('reports/excel', [ReportController::class, 'excel'])->name('reports.excel');
-    Route::get('reports/responses', [ReportController::class, 'responses'])->name('reports.responses');
-    Route::get('reports/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
 
     Route::get('report-emails', [ReportMailingController::class, 'index'])->name('report-emails.index');
     Route::post('report-emails/send', [ReportMailingController::class, 'send'])
@@ -56,4 +50,13 @@ Route::middleware(['auth', 'verified', 'can:perform-reviews'])->group(function (
     Route::post('reviews/{review}/evidences', [ReviewEvidenceController::class, 'store'])->name('reviews.evidences.store');
     Route::get('reviews/{review}/evidences/{evidence}/download', [ReviewEvidenceController::class, 'download'])->name('reviews.evidences.download');
     Route::delete('reviews/{review}/evidences/{evidence}', [ReviewEvidenceController::class, 'destroy'])->name('reviews.evidences.destroy');
+});
+
+// Indicators and reports: also for the campus coordinators, who only consult them.
+Route::middleware(['auth', 'verified', 'can:view-reports'])->group(function () {
+    Route::get('reviews/{review}/report', ReviewReportController::class)->name('reviews.report');
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/excel', [ReportController::class, 'excel'])->name('reports.excel');
+    Route::get('reports/responses', [ReportController::class, 'responses'])->name('reports.responses');
+    Route::get('reports/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
 });

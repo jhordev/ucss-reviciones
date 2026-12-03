@@ -37,7 +37,6 @@ class TeacherController extends Controller
     public function export(Request $request): BinaryFileResponse
     {
         $rows = $this->filteredTeachers($request->string('search')->trim()->toString())
-            ->with('user:id,email')
             ->get()
             ->map(fn (Teacher $teacher): array => [
                 $teacher->document_number,
@@ -47,12 +46,11 @@ class TeacherController extends Controller
                 $teacher->phone,
                 $teacher->is_active ? 'Activo' : 'Inactivo',
                 $teacher->courses_count,
-                $teacher->user_id !== null ? $teacher->user->email : 'Sin cuenta',
             ])
             ->all();
 
         return Excel::download(
-            new ReportSheet('Docentes', [...array_values(ImportTeachers::COLUMNS), 'Aulas', 'Cuenta en el sistema'], $rows),
+            new ReportSheet('Docentes', [...array_values(ImportTeachers::COLUMNS), 'Aulas'], $rows),
             'docentes-'.now()->format('Y-m-d').'.xlsx',
         );
     }

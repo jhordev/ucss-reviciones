@@ -44,7 +44,7 @@ function mailSettingsFor(User $user, array $overrides = []): MailSetting
 }
 
 test('teachers cannot use the mailing pages', function () {
-    $teacher = User::factory()->teacher()->create();
+    $teacher = User::factory()->coordinator()->create();
 
     $this->actingAs($teacher)->get(route('report-emails.index'))->assertForbidden();
     $this->actingAs($teacher)->get(route('mail-settings.edit'))->assertForbidden();

@@ -27,7 +27,7 @@ class DashboardController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if (! $user->can('perform-reviews')) {
+        if (! $user->can('view-reports')) {
             return Inertia::render('dashboard', ['scope' => 'none']);
         }
 
@@ -42,7 +42,12 @@ class DashboardController extends Controller
         ['courses' => $courses, 'stages' => $stages, 'summary' => $summary] = $buildMonitoringSummary->handle($user, $period, $campusId, $programId);
 
         return Inertia::render('dashboard', [
-            'scope' => $user->isAdmin() ? 'all' : 'mine',
+            'scope' => match (true) {
+                $user->isAdmin() => 'all',
+                $user->isCoordinator() => 'program',
+                default => 'mine',
+            },
+            'scopeLabel' => $user->isCoordinator() ? $user->coordinationLabel() : null,
             'periods' => $periods->map(fn (AcademicPeriod $item): array => ['value' => $item->id, 'label' => "{$item->code} · {$item->name}"]),
             'period' => $period?->only(['id', 'code', 'name']),
             'campuses' => $user->isAdmin()
@@ -53,7 +58,7 @@ class DashboardController extends Controller
                 : [],
             'filters' => ['campus' => $campusId, 'program' => $programId],
             ...$summary,
-            'upcoming' => $this->upcoming($courses, $stages),
+            'upcoming' => $user->isCoordinator() ? [] : $this->upcoming($courses, $stages),
         ]);
     }
 

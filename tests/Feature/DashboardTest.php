@@ -23,10 +23,18 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('teachers see the dashboard without indicators', function () {
-    $this->actingAs(User::factory()->teacher()->create())
+test('coordinators see the indicators of their program at their campus only', function () {
+    $period = AcademicPeriod::factory()->create(['status' => AcademicPeriodStatus::Active]);
+    $course = Course::factory()->create(['academic_period_id' => $period->id]);
+    Course::factory()->count(2)->create(['academic_period_id' => $period->id]);
+
+    $this->actingAs(User::factory()->coordinator($course->campus, $course->program)->create())
         ->get(route('dashboard'))
-        ->assertInertia(fn ($page) => $page->component('dashboard')->where('scope', 'none')->missing('totals'));
+        ->assertInertia(fn ($page) => $page
+            ->component('dashboard')
+            ->where('scope', 'program')
+            ->where('totals.courses', 1)
+            ->where('upcoming', []));
 });
 
 test('the dashboard summarizes progress, overdue reviews and closed-review compliance', function () {

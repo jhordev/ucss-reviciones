@@ -98,6 +98,45 @@ class Course extends Model
     }
 
     /**
+     * Courses whose indicators and reports the user may see: all for administrators,
+     * those of their campuses for reviewers and those of their program and campus for coordinators.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        if ($user->isCoordinator()) {
+            $query->where('campus_id', $user->coordinated_campus_id ?? 0)
+                ->where('program_id', $user->coordinated_program_id ?? 0);
+
+            return;
+        }
+
+        if ($user->isReviewer()) {
+            $query->whereIn('campus_id', $user->campuses()->select('campuses.id'));
+
+            return;
+        }
+
+        $query->whereRaw('1 = 0');
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        if ($user->isCoordinator()) {
+            return $user->coordinated_campus_id === $this->campus_id
+                && $user->coordinated_program_id === $this->program_id;
+        }
+
+        return $this->isReviewableBy($user);
+    }
+
+    /**
      * @return HasMany<Syllabus, $this>
      */
     public function syllabi(): HasMany

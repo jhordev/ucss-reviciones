@@ -6,7 +6,7 @@ enum Role: string
 {
     case Admin = 'admin';
     case Reviewer = 'reviewer';
-    case Teacher = 'teacher';
+    case Coordinator = 'coordinator';
 
     /**
      * Human readable label shown in the interface.
@@ -16,7 +16,7 @@ enum Role: string
         return match ($this) {
             self::Admin => 'Administrador',
             self::Reviewer => 'Revisor académico',
-            self::Teacher => 'Docente',
+            self::Coordinator => 'Coordinador de filial',
         };
     }
 

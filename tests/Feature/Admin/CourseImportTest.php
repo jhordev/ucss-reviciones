@@ -152,7 +152,7 @@ test('teachers and subjects are exported with the list filters', function () {
 
     Excel::assertDownloaded('docentes-'.now()->format('Y-m-d').'.xlsx', fn (ReportSheet $sheet): bool => count($sheet->array()) === 1
         && $sheet->array()[0][0] === '41234567'
-        && $sheet->array()[0][7] === 'Sin cuenta');
+        && count($sheet->array()[0]) === 7);
     Excel::assertDownloaded('asignaturas-'.now()->format('Y-m-d').'.xlsx', fn (ReportSheet $sheet): bool => $sheet->array() === [
         ['Ingeniería de Sistemas', 'ALG1', 'Algoritmos I', $this->subject->cycle, $this->subject->credits, 'Activa', 0],
     ]);

@@ -70,7 +70,22 @@ export default function UsersIndex({
                         {
                             header: 'Sedes',
                             cell: (row) =>
-                                row.role !== 'reviewer' ? (
+                                row.role === 'coordinator' ? (
+                                    row.coordinated_program ? (
+                                        <div className="grid gap-0.5">
+                                            <span>
+                                                {row.coordinated_program.name}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground">
+                                                {row.coordinated_campus?.name}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <span className="text-muted-foreground">
+                                            Sin asignar
+                                        </span>
+                                    )
+                                ) : row.role !== 'reviewer' ? (
                                     <span className="text-muted-foreground">
                                         —
                                     </span>

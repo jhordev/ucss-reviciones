@@ -26,7 +26,7 @@ test('reviewers cannot access academic management', function (string $routeName)
 })->with($adminIndexRoutes);
 
 test('teachers cannot access academic management', function () {
-    $this->actingAs(User::factory()->teacher()->create())
+    $this->actingAs(User::factory()->coordinator()->create())
         ->get(route('admin.courses.index'))
         ->assertForbidden();
 });

@@ -210,7 +210,7 @@ test('a reviewer can disconnect the Moodle account', function () {
 test('teachers cannot connect a Moodle account here', function () {
     Http::fake();
 
-    $this->actingAs(User::factory()->teacher()->create())
+    $this->actingAs(User::factory()->coordinator()->create())
         ->post(route('moodle-account.store'), ['moodle_username' => 'x', 'moodle_password' => 'y'])
         ->assertForbidden();
 

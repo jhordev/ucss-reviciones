@@ -2,7 +2,7 @@ export type User = {
     id: number;
     name: string;
     email: string;
-    role: 'admin' | 'reviewer' | 'teacher';
+    role: 'admin' | 'reviewer' | 'coordinator';
     is_active: boolean;
     avatar?: string;
     email_verified_at: string | null;
@@ -17,6 +17,7 @@ export type Auth = {
     can: {
         manageAcademic: boolean;
         performReviews: boolean;
+        viewReports: boolean;
     };
 };
 
