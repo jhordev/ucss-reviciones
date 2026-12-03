@@ -4,6 +4,7 @@ use App\Http\Controllers\Reviews\MoodleAccountController;
 use App\Http\Controllers\Reviews\MoodleSyncController;
 use App\Http\Controllers\Reviews\ObservationController;
 use App\Http\Controllers\Reviews\ReportController;
+use App\Http\Controllers\Reviews\ReportMailingController;
 use App\Http\Controllers\Reviews\ReviewController;
 use App\Http\Controllers\Reviews\ReviewEvidenceController;
 use App\Http\Controllers\Reviews\ReviewItemController;
@@ -35,6 +36,12 @@ Route::middleware(['auth', 'verified', 'can:perform-reviews'])->group(function (
     Route::get('reports/excel', [ReportController::class, 'excel'])->name('reports.excel');
     Route::get('reports/responses', [ReportController::class, 'responses'])->name('reports.responses');
     Route::get('reports/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
+
+    Route::get('report-emails', [ReportMailingController::class, 'index'])->name('report-emails.index');
+    Route::post('report-emails/send', [ReportMailingController::class, 'send'])
+        ->middleware('throttle:30,1')
+        ->name('report-emails.send');
+    Route::get('report-emails/history', [ReportMailingController::class, 'history'])->name('report-emails.history');
 
     Route::post('reviews/{review}/observations', [ObservationController::class, 'store'])->name('reviews.observations.store');
     Route::put('reviews/{review}/observations/{observation}', [ObservationController::class, 'update'])

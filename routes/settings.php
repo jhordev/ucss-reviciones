@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\MailSettingController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -22,4 +23,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+});
+
+Route::middleware(['auth', 'verified', 'can:perform-reviews'])->group(function () {
+    Route::get('settings/mail', [MailSettingController::class, 'edit'])->name('mail-settings.edit');
+    Route::put('settings/mail', [MailSettingController::class, 'update'])->name('mail-settings.update');
+    Route::post('settings/mail/test', [MailSettingController::class, 'test'])
+        ->middleware('throttle:5,1')
+        ->name('mail-settings.test');
 });

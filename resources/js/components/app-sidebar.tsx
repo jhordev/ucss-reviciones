@@ -9,6 +9,7 @@ import {
     FolderTree,
     GraduationCap,
     LayoutGrid,
+    Mail,
     MessageSquareWarning,
     MonitorPlay,
     SlidersHorizontal,
@@ -27,6 +28,7 @@ import TeacherController from '@/actions/App/Http/Controllers/Admin/TeacherContr
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import ObservationController from '@/actions/App/Http/Controllers/Reviews/ObservationController';
 import ReportController from '@/actions/App/Http/Controllers/Reviews/ReportController';
+import ReportMailingController from '@/actions/App/Http/Controllers/Reviews/ReportMailingController';
 import ReviewController from '@/actions/App/Http/Controllers/Reviews/ReviewController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -68,6 +70,12 @@ const reviewNavItems: NavItem[] = [
         title: 'Informes',
         href: ReportController.index(),
         icon: FileBarChart,
+        matchChildren: true,
+    },
+    {
+        title: 'Envío de informes',
+        href: ReportMailingController.index(),
+        icon: Mail,
         matchChildren: true,
     },
 ];
