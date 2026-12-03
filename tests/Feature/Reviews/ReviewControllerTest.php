@@ -222,7 +222,7 @@ test('the reviewer sees the review sheet with the syllabus contents of the stage
             ->where('weeklyContents.0.topic', 'Pseudocódigo')
             ->where('can.update', true)
             ->where('can.reopen', false)
-            ->has('closingIssues', 2));
+            ->has('closingIssues', 1));
 });
 
 test('every reviewer of the campus works on the same review without being assigned to the course', function () {
@@ -267,4 +267,22 @@ test('reviewers of another campus do not see its courses', function () {
     $this->actingAs($otherCampusReviewer)
         ->post(route('reviews.store', [$this->course, $this->stage]))
         ->assertForbidden();
+});
+
+test('a review can be closed without observations for the teacher', function () {
+    $review = openReview();
+    $review->items->each(fn ($item) => $this->actingAs($this->reviewer)
+        ->put(route('reviews.items.update', [$review, $item]), ['value' => '4']));
+    $this->actingAs($this->reviewer)->put(route('reviews.update', $review), [
+        'reviewed_at' => now()->subHour()->format('Y-m-d H:i'),
+        'enrolled_students' => 29,
+        'general_observation' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($review->refresh()->closingIssues())->toBe([]);
+
+    $this->actingAs($this->reviewer)->post(route('reviews.complete', $review))->assertSessionHasNoErrors();
+
+    expect($review->refresh()->status)->toBe(ReviewStatus::Completed)
+        ->and($review->general_observation)->toBeNull();
 });

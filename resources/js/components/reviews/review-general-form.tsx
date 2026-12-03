@@ -70,10 +70,7 @@ export default function ReviewGeneralForm({
         <Card>
             <CardHeader>
                 <CardTitle>Datos generales</CardTitle>
-                <CardDescription>
-                    Sección I del formulario. Las observaciones para el docente
-                    son obligatorias para cerrar la revisión.
-                </CardDescription>
+                <CardDescription>Sección I del formulario.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form
@@ -168,8 +165,9 @@ export default function ReviewGeneralForm({
                             </FormField>
                             <FormField
                                 id="general_observation"
-                                label="Observaciones para el docente"
+                                label="Observaciones para el docente (opcional)"
                                 error={errors.general_observation}
+                                hint="Si el aula cumple con todo, puedes dejarlo vacío: el informe dirá «Sin observaciones»."
                             >
                                 <Textarea
                                     id="general_observation"

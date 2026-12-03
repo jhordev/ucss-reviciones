@@ -198,10 +198,6 @@ class Review extends Model
             $issues[] = 'Indica la fecha y hora de la revisión.';
         }
 
-        if (blank($this->general_observation)) {
-            $issues[] = 'Escribe las observaciones para el docente.';
-        }
-
         return $issues;
     }
 
