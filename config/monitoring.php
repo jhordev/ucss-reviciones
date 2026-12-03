@@ -23,12 +23,16 @@ return [
     | Demo Data
     |--------------------------------------------------------------------------
     |
-    | Password for the demo reviewer accounts created by DemoDataSeeder.
-    | Demo data is only seeded in the local environment.
+    | Password for the demo reviewer and coordinator accounts created by
+    | DemoDataSeeder. The demo teachers get aliases of the mailbox below
+    | (name+alias@domain) so that their reports never reach real people;
+    | when empty, the first configured sending account is used.
     |
     */
 
     'demo_password' => env('DEMO_PASSWORD', 'Revisor2026!'),
+
+    'demo_teacher_mailbox' => env('DEMO_TEACHER_MAILBOX'),
 
     /*
     |--------------------------------------------------------------------------
