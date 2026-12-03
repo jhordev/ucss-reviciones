@@ -39,6 +39,9 @@ Route::middleware(['auth', 'verified', 'can:manage-academic'])
         Route::resource('users', UserController::class)->except('show');
 
         Route::post('courses/{course}/syllabi', [SyllabusController::class, 'store'])->name('courses.syllabi.store');
+        Route::post('syllabi/{syllabus}/read-planning', [SyllabusController::class, 'readPlanning'])
+            ->middleware('throttle:20,1')
+            ->name('syllabi.read-planning');
         Route::resource('syllabi.learning-units', LearningUnitController::class)->shallow()->only(['store', 'update', 'destroy']);
         Route::resource('syllabi.weekly-contents', WeeklyContentController::class)->shallow()->only(['store', 'update', 'destroy']);
 

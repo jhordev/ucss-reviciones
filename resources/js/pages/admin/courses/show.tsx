@@ -13,6 +13,7 @@ import WeeklyContentController from '@/actions/App/Http/Controllers/Admin/Weekly
 import DeleteButton from '@/components/admin/delete-button';
 import PageHeader from '@/components/admin/page-header';
 import LearningUnitDialog from '@/components/courses/learning-unit-dialog';
+import ReadPlanningButton from '@/components/courses/read-planning-button';
 import SyllabusPanel from '@/components/courses/syllabus-panel';
 import WeeklyContentDialog from '@/components/courses/weekly-content-dialog';
 import { Button } from '@/components/ui/button';
@@ -135,16 +136,22 @@ export default function CourseShow({
                                         sílabo.
                                     </CardDescription>
                                 </div>
-                                <LearningUnitDialog
-                                    syllabusId={currentSyllabus.id}
-                                    totalWeeks={totalWeeks}
-                                    nextNumber={nextNumber}
-                                    trigger={
-                                        <Button size="sm">
-                                            <Plus /> Nueva unidad
-                                        </Button>
-                                    }
-                                />
+                                <div className="flex flex-wrap justify-end gap-2">
+                                    <ReadPlanningButton
+                                        syllabusId={currentSyllabus.id}
+                                        replaces={units.length > 0}
+                                    />
+                                    <LearningUnitDialog
+                                        syllabusId={currentSyllabus.id}
+                                        totalWeeks={totalWeeks}
+                                        nextNumber={nextNumber}
+                                        trigger={
+                                            <Button size="sm">
+                                                <Plus /> Nueva unidad
+                                            </Button>
+                                        }
+                                    />
+                                </div>
                             </CardHeader>
                             <CardContent>
                                 {units.length === 0 ? (
@@ -286,11 +293,11 @@ export default function CourseShow({
                                                                 ? `U${content.learning_unit.number}`
                                                                 : '—'}
                                                         </td>
-                                                        <td className="px-3 py-2 text-muted-foreground">
+                                                        <td className="px-3 py-2 whitespace-pre-line text-muted-foreground">
                                                             {content.planned_activities ??
                                                                 '—'}
                                                         </td>
-                                                        <td className="px-3 py-2 text-muted-foreground">
+                                                        <td className="px-3 py-2 whitespace-pre-line text-muted-foreground">
                                                             {content.expected_resources ??
                                                                 '—'}
                                                         </td>

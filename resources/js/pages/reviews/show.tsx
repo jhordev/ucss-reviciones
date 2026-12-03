@@ -362,7 +362,7 @@ export default function ReviewShow({
                                                         {content.topic}
                                                     </span>
                                                     {content.expected_resources && (
-                                                        <span className="text-xs text-muted-foreground">
+                                                        <span className="text-xs whitespace-pre-line text-muted-foreground">
                                                             {
                                                                 content.expected_resources
                                                             }
