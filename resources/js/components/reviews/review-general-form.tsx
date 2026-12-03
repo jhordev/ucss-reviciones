@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import { useState } from 'react';
 import ReviewController from '@/actions/App/Http/Controllers/Reviews/ReviewController';
 import FormField from '@/components/admin/form-field';
 import NativeSelect from '@/components/admin/native-select';
@@ -17,7 +18,7 @@ import type { LearningUnit, ReviewDetail } from '@/types';
 
 type UnitOption = Pick<
     LearningUnit,
-    'id' | 'number' | 'name' | 'start_week' | 'end_week'
+    'id' | 'number' | 'name' | 'learning_outcome' | 'start_week' | 'end_week'
 >;
 
 /**
@@ -26,12 +27,30 @@ type UnitOption = Pick<
 export default function ReviewGeneralForm({
     review,
     learningUnits,
+    stage,
     editable,
 }: {
     review: ReviewDetail;
     learningUnits: UnitOption[];
+    stage: { start_week: number; end_week: number };
     editable: boolean;
 }) {
+    const [unitId, setUnitId] = useState<string>(
+        review.learning_unit_id ? String(review.learning_unit_id) : '',
+    );
+    const [outcome, setOutcome] = useState<string>(
+        review.learning_outcome ?? '',
+    );
+
+    // Each unit has its own learning outcome: choosing a unit brings it into the form.
+    const chooseUnit = (value: string) => {
+        setUnitId(value);
+
+        const unit = learningUnits.find((item) => String(item.id) === value);
+
+        setOutcome(unit?.learning_outcome ?? '');
+    };
+
     if (!editable) {
         return (
             <Card>
@@ -40,6 +59,9 @@ export default function ReviewGeneralForm({
                 </CardHeader>
                 <CardContent>
                     <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                        <Detail label="Semanas revisadas">
+                            Hasta la semana {stage.end_week}
+                        </Detail>
                         <Detail label="Unidad didáctica">
                             {review.learning_unit_name ?? '—'}
                         </Detail>
@@ -70,7 +92,11 @@ export default function ReviewGeneralForm({
         <Card>
             <CardHeader>
                 <CardTitle>Datos generales</CardTitle>
-                <CardDescription>Sección I del formulario.</CardDescription>
+                <CardDescription>
+                    Sección I del formulario. Elige la semana que revisaste: la
+                    unidad didáctica y su resultado de aprendizaje se completan
+                    según el sílabo.
+                </CardDescription>
             </CardHeader>
             <CardContent>
                 <Form
@@ -89,8 +115,9 @@ export default function ReviewGeneralForm({
                                     <NativeSelect
                                         id="learning_unit_id"
                                         name="learning_unit_id"
-                                        defaultValue={
-                                            review.learning_unit_id ?? ''
+                                        value={unitId}
+                                        onChange={(event) =>
+                                            chooseUnit(event.target.value)
                                         }
                                     >
                                         <option value="">
@@ -155,11 +182,15 @@ export default function ReviewGeneralForm({
                                 id="learning_outcome"
                                 label="Resultado de aprendizaje u objetivo"
                                 error={errors.learning_outcome}
+                                hint="Se toma de la unidad didáctica elegida; puedes ajustarlo si hace falta."
                             >
                                 <Textarea
                                     id="learning_outcome"
                                     name="learning_outcome"
-                                    defaultValue={review.learning_outcome ?? ''}
+                                    value={outcome}
+                                    onChange={(event) =>
+                                        setOutcome(event.target.value)
+                                    }
                                     rows={2}
                                 />
                             </FormField>

@@ -64,7 +64,12 @@ type Props = {
     items: ReviewItemData[];
     learningUnits: Pick<
         LearningUnit,
-        'id' | 'number' | 'name' | 'start_week' | 'end_week'
+        | 'id'
+        | 'number'
+        | 'name'
+        | 'learning_outcome'
+        | 'start_week'
+        | 'end_week'
     >[];
     weeklyContents: Pick<
         WeeklyContent,
@@ -263,6 +268,7 @@ export default function ReviewShow({
                         <ReviewGeneralForm
                             review={review}
                             learningUnits={learningUnits}
+                            stage={stage}
                             editable={can.update}
                         />
 
@@ -333,9 +339,11 @@ export default function ReviewShow({
                                     Lo que dice el sílabo
                                 </CardTitle>
                                 <CardDescription>
-                                    Contenidos previstos para las semanas{' '}
-                                    {stage.start_week} a {stage.end_week}.
-                                    Compáralos con lo publicado en Moodle.
+                                    Contenidos de las semanas {stage.start_week}{' '}
+                                    a {stage.end_week} de esta etapa; la
+                                    revisión abarca el aula hasta la semana{' '}
+                                    {stage.end_week}. Compáralos con lo
+                                    publicado en Moodle.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>

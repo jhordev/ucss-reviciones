@@ -216,7 +216,7 @@ class ReviewController extends Controller
                 'evaluated_at' => $item->evaluated_at?->toIso8601String(),
             ]),
             'learningUnits' => $syllabus?->learningUnits
-                ->map(fn (LearningUnit $unit): array => $unit->only(['id', 'number', 'name', 'start_week', 'end_week'])) ?? [],
+                ->map(fn (LearningUnit $unit): array => $unit->only(['id', 'number', 'name', 'learning_outcome', 'start_week', 'end_week'])) ?? [],
             'weeklyContents' => $syllabus?->weeklyContents
                 ->whereBetween('week_number', [$stage->start_week, $stage->end_week])
                 ->values()
@@ -326,6 +326,10 @@ class ReviewController extends Controller
         if ($unitId !== $review->learning_unit_id) {
             $unit = $unitId !== null ? LearningUnit::query()->find($unitId) : null;
             $data['learning_unit_name'] = $unit !== null ? "Unidad {$unit->number}: {$unit->name}" : null;
+
+            if (blank($data['learning_outcome'] ?? null)) {
+                $data['learning_outcome'] = $unit?->learning_outcome;
+            }
         }
 
         $review->update($data);

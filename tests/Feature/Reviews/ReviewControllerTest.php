@@ -286,3 +286,26 @@ test('a review can be closed without observations for the teacher', function () 
     expect($review->refresh()->status)->toBe(ReviewStatus::Completed)
         ->and($review->general_observation)->toBeNull();
 });
+
+test('choosing a learning unit brings its learning outcome', function () {
+    $syllabus = Syllabus::factory()->for($this->course)->create(['is_current' => true]);
+    LearningUnit::factory()->for($syllabus)->create(['number' => 1, 'name' => 'Fundamentos', 'start_week' => 1, 'end_week' => 4]);
+    $second = LearningUnit::factory()->for($syllabus)->create(['number' => 2, 'name' => 'Paradigmas', 'learning_outcome' => 'Diseña algoritmos.', 'start_week' => 5, 'end_week' => 8]);
+    $review = openReview();
+
+    $this->actingAs($this->reviewer)
+        ->get(route('reviews.show', $review))
+        ->assertInertia(fn ($page) => $page->where('learningUnits.1.learning_outcome', 'Diseña algoritmos.'));
+
+    $this->actingAs($this->reviewer)->put(route('reviews.update', $review), [
+        'learning_unit_id' => $second->id,
+        'learning_outcome' => '',
+        'reviewed_at' => now()->subHour()->format('Y-m-d H:i'),
+        'enrolled_students' => 29,
+    ])->assertSessionHasNoErrors();
+
+    expect($review->refresh())
+        ->learning_unit_id->toBe($second->id)
+        ->learning_unit_name->toBe('Unidad 2: Paradigmas')
+        ->learning_outcome->toBe('Diseña algoritmos.');
+});
