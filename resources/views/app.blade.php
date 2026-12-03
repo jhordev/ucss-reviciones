@@ -30,8 +30,8 @@
             }
         </style>
 
-        <link rel="icon" href="/icono_logo.png" type="image/png">
-        <link rel="apple-touch-icon" href="/icono_logo.png">
+        <link rel="icon" href="{{ asset('icono_logo.png') }}" type="image/png">
+        <link rel="apple-touch-icon" href="{{ asset('icono_logo.png') }}">
 
         @fonts
 

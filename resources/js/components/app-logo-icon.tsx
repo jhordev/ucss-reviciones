@@ -7,7 +7,7 @@ export default function AppLogoIcon({
     return (
         <img
             {...props}
-            src="/icono_logo.png"
+            src={`${import.meta.env.VITE_BASE_PATH ?? ''}/icono_logo.png`}
             alt="Logo"
             className={`object-contain ${className ?? ''}`}
         />
